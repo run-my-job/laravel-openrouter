@@ -1,21 +1,17 @@
 name: Main
 
-on:
-  push:
-    branches:
-      - master
-  pull_request:
+on: push
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    runs-on: puzl-ubuntu-latest
     strategy:
       fail-fast: true
       matrix:
-        os: [ ubuntu-latest ]
-        php: [ 8.2, 8.3, 8.4 ]
-        laravel: [ 10, 11, 12 ]
-        dependency-version: [ prefer-lowest, prefer-stable ]
+        os: [ubuntu-latest]
+        php: [8.2, 8.3, 8.4]
+        laravel: [10, 11, 12]
+        dependency-version: [prefer-lowest, prefer-stable]
 
     name: Tests PHP${{ matrix.php }} - Laravel v${{ matrix.laravel }}
     steps:
@@ -33,10 +29,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.composer/cache/files
-          key: dependencies-php-${{ matrix.php }}-L${{ matrix.laravel }}-${{ matrix.dependency-version }}-composer-${{ hashFiles('composer.json') }}
+          key: dependencies-php-${{ matrix.php }}-L${{ matrix.laravel }}-${{ 
+            matrix.dependency-version }}-composer-${{ hashFiles('composer.json')
+            }}
 
       - name: Install Composer Dependencies
-        run: composer install --no-interaction --no-scripts --no-progress --prefer-dist
+        run: composer install --no-interaction --no-scripts --no-progress 
+          --prefer-dist
 
       - name: Run PHPUnit Tests
         run: vendor/bin/phpunit --log-junit phpunit-report.xml
@@ -44,5 +43,6 @@ jobs:
       - name: Upload PHPUnit Report
         uses: actions/upload-artifact@v4
         with:
-          name: phpunit-report-php${{ matrix.php }}-laravel-${{ matrix.laravel }}-${{ matrix.dependency-version }}
+          name: phpunit-report-php${{ matrix.php }}-laravel-${{ matrix.laravel 
+            }}-${{ matrix.dependency-version }}
           path: phpunit-report.xml
